@@ -90,6 +90,61 @@ sudo dnf install -y \
     lz4c
 ```
 
+## Docker Config for Fedora
+
+First remove any conflicting old Docker packages:
+
+```
+sudo dnf remove -y \
+    docker \
+    docker-client \
+    docker-client-latest \
+    docker-common \
+    docker-latest \
+    docker-latest-logrotate \
+    docker-logrotate \
+    docker-selinux \
+    docker-engine-selinux \
+    docker-engine
+```
+
+Then add Docker’s official repository:
+
+```
+sudo dnf config-manager addrepo \
+    --from-repofile https://download.docker.com/linux/fedora/docker-ce.repo
+```
+
+Install docker engine:
+
+```
+sudo dnf install -y \
+    docker-ce \
+    docker-ce-cli \
+    containerd.io \
+    docker-buildx-plugin \
+    docker-compose-plugin
+```
+
+Then start Docker and enable it on boot:
+
+```
+sudo systemctl enable --now docker
+```
+
+Then add the User to the docker group:
+
+```
+sudo usermod -aG docker $USER
+```
+
+Then run
+
+```
+newgrp docker
+```
+
+
 ### Fedora 42 and newer
 
 Fedora 42 moved the `script` utility into a separate package. Install it as well:
@@ -97,3 +152,6 @@ Fedora 42 moved the `script` utility into a separate package. Install it as well
 ```bash
 sudo dnf install -y util-linux-script
 ```
+
+> Yocto 5.0.17` the current version we are using in this repo requires Fedore no older than fedora 41. So. make sure the
+> the OS version is Fedora 41 or less for successful compilation of the resources
