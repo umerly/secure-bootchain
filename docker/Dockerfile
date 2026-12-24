@@ -2,7 +2,7 @@ FROM ubuntu:22.04
 
 ARG USER_ID=1000
 ARG GROUP_ID=1000
-ARG USER_NAME=whoami
+ARG USER_NAME=somebody
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -52,6 +52,9 @@ RUN groupadd -g ${GROUP_ID} ${USER_NAME} \
     && echo "${USER_NAME} ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/${USER_NAME}
 
 USER ${USER_NAME}
+
+RUN git config --global user.name "${USER_NAME}" \
+    && git config --global user.email "${USER_NAME}@localhost"
 
 WORKDIR /workspace
 
