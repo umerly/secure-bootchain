@@ -1,0 +1,41 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repo is
+
+A Yocto (Scarthgap, oe-core `yocto-5.0.17`) build setup for an ST STM32MP secure boot chain (TF-A, OP-TEE, U-Boot, FIP, Linux). Default target: `MACHINE=stm32mp21-disco`, `DISTRO=openstlinux-weston`, `IMAGE=st-image-core`. There is no application code or test suite here yet; the repo is build configuration plus submodule-pinned layers.
+
+## Commands
+
+All BitBake work runs inside the `yocto-ubuntu22` container. Docker is used if present, otherwise podman. The top-level `Makefile` is only a wrapper: each target runs the command of the same name in `scripts/build.sh`, where all the logic and variable defaults live. Make passes command-line variables to the script through the environment, so `scripts/build.sh build` with env vars set does the same thing as `make build VAR=...`. When adding a target, add a `cmd_*` function and a `case` entry in the script, its line in `usage`, and its name in `TARGETS` in the `Makefile`.
+
+```bash
+make help                      # list targets and current variable values
+make docker-image              # build the container (delegates to docker/Makefile)
+make init                      # host checks + submodules + build dir symlinks
+make build                     # bitbake $(IMAGE) for $(MACHINE)
+make build IMAGE=st-image-weston BB_ARGS="-k"
+make shell                     # interactive shell in container, build env sourced
+make clean-image               # bitbake -c cleansstate $(IMAGE)
+make clean                     # rm yocto/build/tmp* (keeps conf, sstate, downloads)
+```
+
+To work on a single recipe (e.g. one boot-chain component), use `make shell` and run bitbake directly, e.g. `bitbake -c compile u-boot-stm32mp` or `bitbake -c cleansstate tf-a-stm32mp`.
+
+Overridable variables: `IMAGE`, `MACHINE`, `DOCKER_IMAGE`, `SSTATE_DIR`, `DL_DIR` (default `~/yocto-cache/{sstate-cache,downloads}`), `BB_ARGS`, `MIN_FREE_GB` (default 50).
+
+## How the build is wired
+
+- **Config lives in `yocto/conf/`, not `yocto/build/conf/`.** `make init` symlinks `yocto/build/conf/{local,bblayers}.conf` to `yocto/conf/`. Edit the files in `yocto/conf/`; `yocto/build/` is gitignored and disposable.
+- **Layer paths in `bblayers.conf` are relative to `${TOPDIR}`** (`${TOPDIR}/../sources/...`), so they resolve both on the host and at `/workspace/yocto/build` in the container. Keep new layer entries in that form rather than absolute paths.
+- **Layers are git submodules** under `yocto/sources/` (oe-core, bitbake, meta-openembedded, meta-st-*), all on `scarthgap`. Adding a layer means adding a submodule and a `bblayers.conf` entry.
+- **Container run model** (`container_run` in `scripts/build.sh`): repo mounted at `/workspace`, sstate/downloads mounted at `/yocto-cache/*`, and `MACHINE`/`SSTATE_DIR`/`DL_DIR` passed in via `BB_ENV_PASSTHROUGH_ADDITIONS`. `local.conf` uses `?=` for `MACHINE` so the env value wins. Each target sources `oe-init-build-env build` from `yocto/` before running bitbake. `--security-opt label=disable` is needed for SELinux hosts (Fedora).
+- **UID matching:** the image is built with the host's UID/GID (`docker/Makefile` passes `--build-arg USER_ID/GROUP_ID`). `make init` fails if the container UID differs from the host UID; fix by rebuilding with `make docker-image`.
+- **`rm_work` is enabled**, but `RM_WORK_EXCLUDE` keeps work dirs for the boot-chain recipes (`tf-a-stm32mp`, `tf-m-stm32mp`, `optee-os-stm32mp`, `u-boot-stm32mp`, `fip-stm32mp`, `linux-stm32mp`) for inspection. Add any new recipe you need to debug to that list.
+- Images are produced as `wic`/`wic.bz2`/`wic.bmap` using ST's `${OPTEE_WIC_FILE}` layout.
+
+## Host notes
+
+- `docs/local_PC_build/requirements.md` lists host packages for building without the container (Ubuntu and Fedora). Per that doc, Yocto 5.0.17 is not supported on hosts newer than Fedora 41, which is the reason the container exists.
+- `docs/remote-dev-PC/README.md` covers Tailscale + RDP access to the shared Fedora build PC; it is not related to the build itself.
