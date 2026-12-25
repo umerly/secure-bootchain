@@ -35,6 +35,14 @@ Overridable variables: `IMAGE`, `MACHINE`, `DOCKER_IMAGE`, `SSTATE_DIR`, `DL_DIR
 - **`rm_work` is enabled**, but `RM_WORK_EXCLUDE` keeps work dirs for the boot-chain recipes (`tf-a-stm32mp`, `tf-m-stm32mp`, `optee-os-stm32mp`, `u-boot-stm32mp`, `fip-stm32mp`, `linux-stm32mp`) for inspection. Add any new recipe you need to debug to that list.
 - Images are produced as `wic`/`wic.bz2`/`wic.bmap` using ST's `${OPTEE_WIC_FILE}` layout.
 
+## CI
+
+- `.github/workflows/build.yml` runs `make build` on a self-hosted runner on the Fedora PC (`runs-on: [self-hosted, linux, yocto]`, user `gh-runner`), configured only through its `env` block. Setup and operation are in `docs/github-runner/README.md`.
+- The repo is public. Keep the job-level `if` that skips fork pull requests, and never move fork-triggered work onto the self-hosted runner.
+- Keep `clean: false` on checkout: the default runs `git clean -ffdx`, which deletes the gitignored `yocto/build/` and makes every build start over.
+- CI uses `DOCKER_IMAGE=yocto-ubuntu22-ci` and caches in `/srv/yocto-cache`, separate from the developers' `yocto-ubuntu22` image and `~/yocto-cache`. Container images are shared by all host users and each image has its builder's UID built in, and BitBake writes caches with umask 022, so sharing either one breaks the other user's builds.
+- `.github/workflows/lint.yml` runs ShellCheck and Hadolint on GitHub-hosted runners. Lint workflows locally with `actionlint`; custom runner labels are declared in `.github/actionlint.yaml`.
+
 ## Host notes
 
 - `docs/local_PC_build/requirements.md` lists host packages for building without the container (Ubuntu and Fedora). Per that doc, Yocto 5.0.17 is not supported on hosts newer than Fedora 41, which is the reason the container exists.

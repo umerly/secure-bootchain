@@ -1,5 +1,7 @@
 # secure-bootchain
 
+[![Yocto build](https://github.com/umerly/secure-bootchain/actions/workflows/build.yml/badge.svg)](https://github.com/umerly/secure-bootchain/actions/workflows/build.yml)
+[![Lint](https://github.com/umerly/secure-bootchain/actions/workflows/lint.yml/badge.svg)](https://github.com/umerly/secure-bootchain/actions/workflows/lint.yml)
 [![Yocto Project](https://img.shields.io/badge/Yocto-Scarthgap_5.0.17-0F6AB4)](https://docs.yoctoproject.org/5.0.17/)
 [![Machine](https://img.shields.io/badge/Machine-stm32mp21--disco-03234B?logo=stmicroelectronics&logoColor=white)](https://github.com/STMicroelectronics/meta-st-stm32mp)
 [![Distro](https://img.shields.io/badge/Distro-openstlinux--weston-E6007E)](https://github.com/STMicroelectronics/meta-st-openstlinux)
@@ -24,7 +26,7 @@ make build
 
 `make build` builds the container image the first time, checks the host, fetches the layer submodules and runs BitBake. A first build downloads several GB of sources and can take hours. Later builds reuse the shared caches and are much faster.
 
-Then turn the output into an SD card image and flash it: see [docs/sdcard-image](docs/sdcard-image/README.md).
+Then turn the output into an SD card image and flash it: see [docs/sdcard-image](docs/sdcard-image/sdcard-image_flashing.md).
 
 ### Make targets
 
@@ -96,7 +98,7 @@ ROM code ──▶ TF-A BL2 ──▶ FIP: OP-TEE (secure world) + U-Boot ──
 | `linux-stm32mp` | The Linux kernel |
 | `tf-m-stm32mp` | Trusted Firmware-M for the Cortex-M core |
 
-The partition layout on the SD card and how each stage finds the next one are explained in [docs/sdcard-image](docs/sdcard-image/README.md#part-2-how-it-works).
+The partition layout on the SD card and how each stage finds the next one are explained in [docs/sdcard-image](docs/sdcard-image/sdcard-image_flashing.md#part-2-how-it-works).
 
 ### Changes in `local.conf`
 
@@ -130,6 +132,7 @@ On top of the default `local.conf`, this repo sets:
 | `scripts/build.sh` | Build logic: host checks, container setup, BitBake calls |
 | `docker/` | `Dockerfile` for the Ubuntu 22.04 build container, and a Makefile to build it with the host's UID/GID |
 | `yocto/` | Yocto configuration and layers (see above) |
+| `.github/workflows/` | CI: Yocto build on the self-hosted runner, and lint checks |
 | `docs/` | Guides (see below) |
 
 ## Documentation
@@ -138,6 +141,7 @@ On top of the default `local.conf`, this repo sets:
 |---|---|
 | [SD card image](docs/sdcard-image/sdcard-image_flashing.md) | Creating and flashing the SD card image, the partition layout and the boot chain |
 | [Host requirements](docs/local_PC_build/requirements.md) | Host packages for building without the container, and Docker setup on Fedora |
+| [GitHub Actions runner](docs/github-runner/README.md) | Installing the Fedora PC as a self-hosted runner, and the CI workflows |
 | [Remote development PC](docs/remote-dev-PC/README.md) | Remote desktop access to the shared Fedora build PC |
 
 ## Further reading
