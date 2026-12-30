@@ -42,7 +42,7 @@ Typical additions:
 
 ## The volcano distro
 
-`conf/distro/volcano.conf` defines the project's distro, selected with `DISTRO ?= "volcano"` in `yocto/conf/local.conf`. It reuses ST's OpenSTLinux base (`openstlinux.inc` and the ST distro rules and providers), so systemd, OP-TEE, usrmerge, initrd and ST's package choices stay the same. On top of that it removes the display, audio and multimedia features:
+`conf/distro/volcano.conf` defines the project's distro, selected with `DISTRO ?= "volcano"` in `yocto/conf/local.conf`. It reuses ST's OpenSTLinux base (`openstlinux.inc` and the ST distro rules and providers), so systemd, OP-TEE, usrmerge, initrd and ST's package choices stay the same. On top of that it removes the display, audio, multimedia, Bluetooth and Wi-Fi features:
 
 | Removed feature | What it would bring in |
 |---|---|
@@ -52,8 +52,10 @@ Typical additions:
 | `splashscreen` | The graphical boot splash screen (psplash) |
 | `alsa`, `pulseaudio`, `pipewire` | Sound tools, plugins and servers |
 | `gstreamer` | ST's GStreamer package group |
+| `bluetooth`, `bluez5` | The BlueZ Bluetooth stack |
+| `wifi` | `wpa-supplicant`, `iw` and the wireless regulatory database |
 
-`alsa` is also removed from `MACHINE_FEATURES`. The sound kernel modules are still installed, because they come from the kernel configuration.
+`alsa`, `bluetooth` and `wifi` are also removed from `MACHINE_FEATURES`, which drops the Broadcom firmware. The STM32MP215F-DK only has Bluetooth and Wi-Fi with an add-on M.2 card. To use one, or a USB dongle, delete those lines from `volcano.conf`. The kernel modules for these features are still installed, because they come from the kernel configuration.
 
 Image file names include the distro, e.g. `st-image-core-volcano-stm32mp21-disco.rootfs.wic`. ST's `st-image-weston` needs Wayland and does not build with this distro.
 
