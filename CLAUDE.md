@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Yocto (Scarthgap, oe-core `yocto-5.0.17`) build setup for an ST STM32MP secure boot chain (TF-A, OP-TEE, U-Boot, FIP, Linux). Default target: `MACHINE=stm32mp21-disco`, `DISTRO=openstlinux-weston`, `IMAGE=st-image-core`. There is no application code or test suite here yet; the repo is build configuration plus submodule-pinned layers.
+A Yocto (Scarthgap, oe-core `yocto-5.0.17`) build setup for an ST STM32MP secure boot chain (TF-A, OP-TEE, U-Boot, FIP, Linux). Default target: `MACHINE=stm32mp21-disco`, `DISTRO=volcano` (defined in `meta-volcano`), `IMAGE=st-image-core`. There is no application code or test suite here yet; the repo is build configuration plus submodule-pinned layers.
 
 ## Commands
 
@@ -15,7 +15,7 @@ make help                      # list targets and current variable values
 make docker-image              # build the container (delegates to docker/Makefile)
 make init                      # host checks + submodules + build dir symlinks
 make build                     # bitbake $(IMAGE) for $(MACHINE)
-make build IMAGE=st-image-weston BB_ARGS="-k"
+make build IMAGE=st-image-core BB_ARGS="-k"
 make shell                     # interactive shell in container, build env sourced
 make clean-image               # bitbake -c cleansstate $(IMAGE)
 make clean                     # rm yocto/build/tmp* (keeps conf, sstate, downloads)

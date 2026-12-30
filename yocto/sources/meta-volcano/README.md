@@ -24,7 +24,8 @@ Recipes follow the usual `recipes-<category>/<name>/<name>_<version>.bb` layout,
 ```
 meta-volcano/
 └── conf/
-    └── layer.conf
+    ├── layer.conf
+    └── distro/volcano.conf
 ```
 
 Typical additions:
@@ -36,6 +37,25 @@ Typical additions:
 | `recipes-bsp/u-boot/u-boot-stm32mp_%.bbappend` | Changes to U-Boot |
 | `recipes-kernel/linux/linux-stm32mp_%.bbappend` | Kernel config fragments and patches |
 | `recipes-core/images/` | The project's own image recipes |
+
+## The volcano distro
+
+`conf/distro/volcano.conf` defines the project's distro, selected with `DISTRO ?= "volcano"` in `yocto/conf/local.conf`. It reuses ST's OpenSTLinux base (`openstlinux.inc` and the ST distro rules and providers), so systemd, OP-TEE, usrmerge, initrd and ST's package choices stay the same. On top of that it removes every display feature:
+
+| Removed feature | What it would bring in |
+|---|---|
+| `x11`, `wayland` | X server, Weston compositor and their libraries |
+| `opengl`, `vulkan`, `opencl` | GPU APIs (Mesa/GPU drivers) |
+| `kde` | KDE frameworks support |
+| `splashscreen` | The graphical boot splash screen (psplash) |
+
+Image file names include the distro, e.g. `st-image-core-volcano-stm32mp21-disco.rootfs.wic`. ST's `st-image-weston` needs Wayland and does not build with this distro.
+
+Check the resulting features from `make shell`:
+
+```bash
+bitbake-getvar DISTRO_FEATURES
+```
 
 ## License
 

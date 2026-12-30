@@ -220,13 +220,13 @@ Runs on GitHub's hosted runners, so it is safe for pull requests from forks and 
 The artifact contains the `.wic.bz2` and `.wic.bmap` files. With `bmaptool` (`sudo dnf install bmap-tools`), which writes only the used blocks and checks them:
 
 ```bash
-sudo bmaptool copy st-image-core-openstlinux-weston-stm32mp21-disco.rootfs.wic.bz2 /dev/mmcblk0
+sudo bmaptool copy st-image-core-volcano-stm32mp21-disco.rootfs.wic.bz2 /dev/mmcblk0
 ```
 
 Without `bmaptool`:
 
 ```bash
-bzcat st-image-core-openstlinux-weston-stm32mp21-disco.rootfs.wic.bz2 | \
+bzcat st-image-core-volcano-stm32mp21-disco.rootfs.wic.bz2 | \
     sudo dd of=/dev/mmcblk0 bs=8M conv=fdatasync status=progress
 ```
 
