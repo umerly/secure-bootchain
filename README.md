@@ -60,7 +60,7 @@ Set any of these on the command line, e.g. `make build IMAGE=st-image-weston`.
 
 ### Release and layers
 
-Everything is pinned to the **Scarthgap** release (Yocto 5.0, oe-core tag `yocto-5.0.17`). Each layer is a git submodule under `yocto/sources/`, so a given commit of this repo always builds the same layer versions.
+Everything is pinned to the **Scarthgap** release (Yocto 5.0, oe-core tag `yocto-5.0.17`). The upstream layers are git submodules under `yocto/sources/`, so a given commit of this repo always builds the same layer versions. The project's own layer, `meta-volcano`, lives in this repo.
 
 | Layer | Source | Purpose |
 |---|---|---|
@@ -70,6 +70,7 @@ Everything is pinned to the **Scarthgap** release (Yocto 5.0, oe-core tag `yocto
 | `meta-st-stm32mp` | STMicroelectronics on GitHub | BSP: machine configs, TF-A, OP-TEE, U-Boot, kernel |
 | `meta-st-openstlinux` | STMicroelectronics on GitHub | The OpenSTLinux distro and the `st-image-*` recipes |
 | `meta-st-stm32mp-addons` | STMicroelectronics on GitHub | Extra board support and tooling |
+| [`meta-volcano`](yocto/sources/meta-volcano/README.md) | This repo | The project's own recipes and bbappends (priority 10, above the ST layers) |
 
 Layer paths in `yocto/conf/bblayers.conf` are relative to the build directory, so they resolve both on the host and inside the container.
 
@@ -117,7 +118,7 @@ On top of the default `local.conf`, this repo sets:
 | Path | Contents |
 |---|---|
 | `yocto/conf/` | `local.conf` and `bblayers.conf`, tracked in git. `make init` symlinks them into `yocto/build/conf/`, so edit them here |
-| `yocto/sources/` | The layer submodules |
+| `yocto/sources/` | The upstream layer submodules, and the project's own `meta-volcano` layer |
 | `yocto/build/` | Build directory, not tracked in git. Safe to delete |
 | `yocto/build/tmp-glibc/deploy/images/stm32mp21-disco/` | Build output: bootloaders, kernel, filesystems, flash layouts |
 | `~/yocto-cache/` | Download and sstate caches, shared between builds and mounted into the container |
