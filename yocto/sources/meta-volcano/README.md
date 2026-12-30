@@ -28,7 +28,8 @@ meta-volcano/
 │   └── distro/volcano.conf
 ├── wic/sdcard-stm32mp215f-dk-volcano.wks.in
 ├── recipes-bsp/tools/usbotg-gadget-config.bbappend
-└── recipes-core/images/volcano-image-dev.bb
+├── recipes-core/images/volcano-image-dev.bb
+└── recipes-st/packagegroups/packagegroup-framework-tools-base.bbappend
 ```
 
 Typical additions:
@@ -58,11 +59,12 @@ Typical additions:
 
 `alsa`, `bluetooth` and `wifi` are also removed from `MACHINE_FEATURES`, which drops the Broadcom firmware. The STM32MP215F-DK only has Bluetooth and Wi-Fi with an add-on M.2 card. To use one, or a USB dongle, delete those lines from `volcano.conf`. The kernel modules for these features are still installed, because they come from the kernel configuration.
 
-One bbappend removes what the features do not control:
+Two bbappends remove what the features do not control:
 
 | File | Purpose |
 |---|---|
 | `recipes-bsp/tools/usbotg-gadget-config.bbappend` | Stops building `uvc-gadget` (USB webcam function), which pulled in libcamera and GStreamer. USB networking still works |
+| `recipes-st/packagegroups/packagegroup-framework-tools-base.bbappend` | Drops `v4l-utils` and `media-ctl` |
 
 Image file names include the distro, e.g. `st-image-core-volcano-stm32mp21-disco.rootfs.wic`. ST's `st-image-weston` needs Wayland and does not build with this distro.
 
