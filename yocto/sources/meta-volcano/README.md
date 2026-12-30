@@ -42,7 +42,7 @@ Typical additions:
 
 ## The volcano distro
 
-`conf/distro/volcano.conf` defines the project's distro, selected with `DISTRO ?= "volcano"` in `yocto/conf/local.conf`. It reuses ST's OpenSTLinux base (`openstlinux.inc` and the ST distro rules and providers), so systemd, OP-TEE, usrmerge, initrd and ST's package choices stay the same. On top of that it removes every display feature:
+`conf/distro/volcano.conf` defines the project's distro, selected with `DISTRO ?= "volcano"` in `yocto/conf/local.conf`. It reuses ST's OpenSTLinux base (`openstlinux.inc` and the ST distro rules and providers), so systemd, OP-TEE, usrmerge, initrd and ST's package choices stay the same. On top of that it removes the display, audio and multimedia features:
 
 | Removed feature | What it would bring in |
 |---|---|
@@ -50,6 +50,10 @@ Typical additions:
 | `opengl`, `vulkan`, `opencl` | GPU APIs (Mesa/GPU drivers) |
 | `kde` | KDE frameworks support |
 | `splashscreen` | The graphical boot splash screen (psplash) |
+| `alsa`, `pulseaudio`, `pipewire` | Sound tools, plugins and servers |
+| `gstreamer` | ST's GStreamer package group |
+
+`alsa` is also removed from `MACHINE_FEATURES`. The sound kernel modules are still installed, because they come from the kernel configuration.
 
 Image file names include the distro, e.g. `st-image-core-volcano-stm32mp21-disco.rootfs.wic`. ST's `st-image-weston` needs Wayland and does not build with this distro.
 
