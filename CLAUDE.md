@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Yocto (Scarthgap, oe-core `yocto-5.0.17`) build setup for an ST STM32MP secure boot chain (TF-A, OP-TEE, U-Boot, FIP, Linux). Default target: `MACHINE=stm32mp21-disco`, `DISTRO=volcano` (defined in `meta-volcano`), `IMAGE=st-image-core` (CI builds `volcano-image-dev`). There is no application code or test suite here yet; the repo is build configuration plus submodule-pinned layers.
+A Yocto (Scarthgap, oe-core `yocto-5.0.17`) build setup for an ST STM32MP secure boot chain (TF-A, OP-TEE, U-Boot, FIP, Linux). Default target: `MACHINE=stm32mp21-disco`, `DISTRO=volcano` (defined in `meta-volcano`), `IMAGE=volcano-image-dev` (also what CI builds). There is no application code or test suite here yet; the repo is build configuration plus submodule-pinned layers.
 
 ## Commands
 

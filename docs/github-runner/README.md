@@ -202,7 +202,7 @@ Runs on the Fedora PC.
 
 Things to know:
 
-- **Image.** Every trigger builds [`volcano-image-dev`](../../yocto/sources/meta-volcano/README.md#volcano-image-dev), including release tags. It is a development image with passwordless root login, so releases are not suitable for production. A local `make build` without `IMAGE` builds `st-image-core` instead.
+- **Image.** Every trigger builds [`volcano-image-dev`](../../yocto/sources/meta-volcano/README.md#volcano-image-dev), including release tags. It is a development image with passwordless root login, so releases are not suitable for production. A local `make build` builds the same image by default.
 - **One build at a time.** All runs share the concurrency group `yocto-build`. A new run waits for the current one to finish; it does not cancel it.
 - **Incremental builds.** The checkout step uses `clean: false`, so `yocto/build/` stays in the runner's workspace between runs. With the default `clean: true`, checkout runs `git clean -ffdx`, which deletes the whole build directory, including gitignored files.
 - **Timeout.** Jobs are stopped after 24 hours.

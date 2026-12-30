@@ -1,11 +1,11 @@
 #!/bin/bash
 # Build Yocto images inside the yocto-ubuntu22 container.
 # Normally run through the top-level Makefile (make <target> VAR=value), but it
-# can be called directly too: IMAGE=volcano-image-dev scripts/build.sh build
+# can be called directly too: IMAGE=st-image-core scripts/build.sh build
 
 set -euo pipefail
 
-IMAGE="${IMAGE:-st-image-core}"
+IMAGE="${IMAGE:-volcano-image-dev}"
 MACHINE="${MACHINE:-stm32mp21-disco}"
 DOCKER_IMAGE="${DOCKER_IMAGE:-yocto-ubuntu22}"
 SSTATE_DIR="${SSTATE_DIR:-$HOME/yocto-cache/sstate-cache}"

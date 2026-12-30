@@ -97,10 +97,10 @@ bitbake-getvar -r volcano-image-dev WKS_FILE
 
 ## volcano-image-dev
 
-`recipes-core/images/volcano-image-dev.bb` is the project's development image, and the one CI builds:
+`recipes-core/images/volcano-image-dev.bb` is the project's development image, and the default for `make build` and CI:
 
 ```bash
-make build IMAGE=volcano-image-dev
+make build
 ```
 
 It builds on ST's `st-image-core` (with `require`), so it keeps everything that image has: the ST partition images (bootfs, vendorfs, userfs), the flash layouts for the SD card script, the OP-TEE client and tests, SSH (Dropbear) and `opkg`. On top of that it adds:
