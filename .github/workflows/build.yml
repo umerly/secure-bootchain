@@ -12,8 +12,8 @@ on:
       image:
         description: Image recipe to build
         type: choice
-        options: [st-image-core, st-image-weston]
-        default: st-image-core
+        options: [volcano-image-dev]
+        default: volcano-image-dev
 
 permissions:
   contents: read
@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: ${{ inputs.image || 'st-image-core' }}
+  IMAGE: ${{ inputs.image || 'volcano-image-dev' }}
   MACHINE: stm32mp21-disco
   # Separate image from the developers' yocto-ubuntu22: it is built with gh-runner's UID,
   # and container images are shared by all users on the host

@@ -198,10 +198,11 @@ Runs on the Fedora PC.
 | Pull request to `main` from a branch in this repo | Same, as a check on the pull request |
 | Pull request from a fork | Build job skipped |
 | Push of a tag `v*` (e.g. `v0.1.0`) | Build, then create a GitHub Release with the image attached |
-| **Run workflow** button | Build any branch, choosing `st-image-core` or `st-image-weston` |
+| **Run workflow** button | Build any branch. The image choice currently has one entry, `volcano-image-dev` |
 
 Things to know:
 
+- **Image.** Every trigger builds [`volcano-image-dev`](../../yocto/sources/meta-volcano/README.md#volcano-image-dev), including release tags. It is a development image with passwordless root login, so releases are not suitable for production. A local `make build` builds the same image by default.
 - **One build at a time.** All runs share the concurrency group `yocto-build`. A new run waits for the current one to finish; it does not cancel it.
 - **Incremental builds.** The checkout step uses `clean: false`, so `yocto/build/` stays in the runner's workspace between runs. With the default `clean: true`, checkout runs `git clean -ffdx`, which deletes the whole build directory, including gitignored files.
 - **Timeout.** Jobs are stopped after 24 hours.
@@ -220,13 +221,13 @@ Runs on GitHub's hosted runners, so it is safe for pull requests from forks and 
 The artifact contains the `.wic.bz2` and `.wic.bmap` files. With `bmaptool` (`sudo dnf install bmap-tools`), which writes only the used blocks and checks them:
 
 ```bash
-sudo bmaptool copy st-image-core-openstlinux-weston-stm32mp21-disco.rootfs.wic.bz2 /dev/mmcblk0
+sudo bmaptool copy volcano-image-dev-volcano-stm32mp21-disco.rootfs.wic.bz2 /dev/mmcblk0
 ```
 
 Without `bmaptool`:
 
 ```bash
-bzcat st-image-core-openstlinux-weston-stm32mp21-disco.rootfs.wic.bz2 | \
+bzcat volcano-image-dev-volcano-stm32mp21-disco.rootfs.wic.bz2 | \
     sudo dd of=/dev/mmcblk0 bs=8M conv=fdatasync status=progress
 ```
 

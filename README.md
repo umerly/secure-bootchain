@@ -26,7 +26,7 @@ make build
 
 `make build` builds the container image the first time, checks the host, fetches the layer submodules and runs BitBake. A first build downloads several GB of sources and can take hours. Later builds reuse the shared caches and are much faster.
 
-Then turn the output into an SD card image and flash it: see [docs/sdcard-image](docs/sdcard-image/sdcard-image_flashing.md).
+The build produces a ready-to-flash `.wic.bz2` SD card image. To write it to a card, see [docs/sdcard-image](docs/sdcard-image/sdcard-image_flashing.md).
 
 ### Make targets
 
@@ -42,11 +42,11 @@ Then turn the output into an SD card image and flash it: see [docs/sdcard-image]
 
 ### Variables
 
-Set any of these on the command line, e.g. `make build IMAGE=st-image-weston`.
+Set any of these on the command line, e.g. `make build IMAGE=st-image-core`.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `IMAGE` | `st-image-core` | Image recipe to build |
+| `IMAGE` | `volcano-image-dev` | Image recipe to build. CI builds the same one |
 | `MACHINE` | `stm32mp21-disco` | Target board |
 | `DOCKER_IMAGE` | `yocto-ubuntu22` | Container image name |
 | `SSTATE_DIR` | `~/yocto-cache/sstate-cache` | Shared-state cache on the host |
@@ -60,7 +60,7 @@ Set any of these on the command line, e.g. `make build IMAGE=st-image-weston`.
 
 ### Release and layers
 
-Everything is pinned to the **Scarthgap** release (Yocto 5.0, oe-core tag `yocto-5.0.17`). Each layer is a git submodule under `yocto/sources/`, so a given commit of this repo always builds the same layer versions.
+Everything is pinned to the **Scarthgap** release (Yocto 5.0, oe-core tag `yocto-5.0.17`). The upstream layers are git submodules under `yocto/sources/`, so a given commit of this repo always builds the same layer versions. The project's own layer, `meta-volcano`, lives in this repo.
 
 | Layer | Source | Purpose |
 |---|---|---|
@@ -70,6 +70,7 @@ Everything is pinned to the **Scarthgap** release (Yocto 5.0, oe-core tag `yocto
 | `meta-st-stm32mp` | STMicroelectronics on GitHub | BSP: machine configs, TF-A, OP-TEE, U-Boot, kernel |
 | `meta-st-openstlinux` | STMicroelectronics on GitHub | The OpenSTLinux distro and the `st-image-*` recipes |
 | `meta-st-stm32mp-addons` | STMicroelectronics on GitHub | Extra board support and tooling |
+| [`meta-volcano`](yocto/sources/meta-volcano/README.md) | This repo | The project's own recipes and bbappends (priority 10, above the ST layers) |
 
 Layer paths in `yocto/conf/bblayers.conf` are relative to the build directory, so they resolve both on the host and inside the container.
 
@@ -78,8 +79,9 @@ Layer paths in `yocto/conf/bblayers.conf` are relative to the build directory, s
 | Setting | Value | What it means |
 |---|---|---|
 | `MACHINE` | `stm32mp21-disco` | STM32MP21 discovery kit. The device tree is `stm32mp215f-dk`, the boot scheme is `optee` and the boot device is the SD card |
-| `DISTRO` | `openstlinux-weston` | ST's reference distro with a Weston/Wayland graphics stack and OpenGL. It allows GPLv3 software |
-| `IMAGE` | `st-image-core` | A minimal console image based on `core-image`, with package management (`opkg`) and a Dropbear SSH server. `st-image-weston` adds the Weston desktop |
+| `DISTRO` | [`volcano`](yocto/sources/meta-volcano/conf/distro/volcano.conf) | The project's own headless distro from `meta-volcano`. It is ST's OpenSTLinux base (systemd, OP-TEE, initrd) without display features: no X11, Wayland, OpenGL, Vulkan, OpenCL, KDE or boot splash screen, and without audio, GStreamer, Bluetooth or Wi-Fi. It allows GPLv3 software |
+| `IMAGE` | [`volcano-image-dev`](yocto/sources/meta-volcano/README.md#volcano-image-dev) (default) | The project's development image: `st-image-core` plus `gdb`, `strace`, `devmem2`, `htop`, file copy tools and passwordless root login. Not for production |
+| | `st-image-core` | ST's minimal console image based on `core-image`, with package management (`opkg`) and a Dropbear SSH server. ST's `st-image-weston` needs Wayland, so it does not build with the `volcano` distro |
 
 ### Boot chain
 
@@ -107,7 +109,7 @@ On top of the default `local.conf`, this repo sets:
 | Setting | Why |
 |---|---|
 | `IMAGE_ROOTFS_EXTRA_SPACE = "4096"` | Adds 4 MB of free space to the root filesystem |
-| `WKS_IMAGE_FSTYPES += "wic wic.bz2 wic.bmap"` and `WKS_FILE += "${OPTEE_WIC_FILE}"` | Also produces a ready-to-flash `.wic` SD card image, using ST's OP-TEE layout |
+| `WKS_IMAGE_FSTYPES += "wic wic.bz2 wic.bmap"` and `WKS_FILE += "${OPTEE_WIC_FILE}"` | Also produces a ready-to-flash `.wic` SD card image. The `volcano` distro points `OPTEE_WIC_FILE` at [its own layout](yocto/sources/meta-volcano/README.md#sd-card-layout), which corrects the partition names in ST's example |
 | `INHERIT += "rm_work"` | Deletes each recipe's work directory after it is built, to save disk space |
 | `RM_WORK_EXCLUDE += "tf-a-stm32mp tf-m-stm32mp optee-os-stm32mp u-boot-stm32mp fip-stm32mp linux-stm32mp"` | Keeps the work directories of the boot chain recipes, so their sources and build output can be inspected |
 | `EXTRA_IMAGE_FEATURES ?= "debug-tweaks"` | Root login without a password. For development only, not for a production image |
@@ -117,9 +119,9 @@ On top of the default `local.conf`, this repo sets:
 | Path | Contents |
 |---|---|
 | `yocto/conf/` | `local.conf` and `bblayers.conf`, tracked in git. `make init` symlinks them into `yocto/build/conf/`, so edit them here |
-| `yocto/sources/` | The layer submodules |
+| `yocto/sources/` | The upstream layer submodules, and the project's own `meta-volcano` layer |
 | `yocto/build/` | Build directory, not tracked in git. Safe to delete |
-| `yocto/build/tmp-glibc/deploy/images/stm32mp21-disco/` | Build output: bootloaders, kernel, filesystems, flash layouts |
+| `yocto/build/tmp-glibc/deploy/images/stm32mp21-disco/` | Build output: SD card images (`.wic`), bootloaders, kernel, filesystems, flash layouts |
 | `~/yocto-cache/` | Download and sstate caches, shared between builds and mounted into the container |
 
 ---

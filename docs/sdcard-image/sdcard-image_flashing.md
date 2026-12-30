@@ -1,8 +1,43 @@
 # Creating and Flashing an SD Card Image
 
-This guide explains how to turn the output of `make build` into a raw SD card image for the STM32MP215F-DK board, how to write it to a card, and what each step of ST's script actually does. The example uses the `st-image-core` image with the OP-TEE boot chain.
+This guide explains how to turn the output of `make build` into a raw SD card image for the STM32MP215F-DK board, how to write it to a card, and what each step of ST's script actually does. The example uses the `volcano-image-dev` image with the OP-TEE boot chain.
 
-If you just want a bootable card, follow [Part 1: Quick steps](#part-1-quick-steps). To understand the layout, the boot chain and the script output, read [Part 2: How it works](#part-2-how-it-works).
+There are two ways to get an SD card image:
+
+- **The `.wic` image**, which `make build` produces directly. See [Flash the wic image](#flash-the-wic-image).
+- **The `.raw` image**, generated from the flash layout with ST's script. The rest of this guide covers this one.
+
+If you just want a bootable card from the flash layout, follow [Part 1: Quick steps](#part-1-quick-steps). To understand the layout, the boot chain and the script output, read [Part 2: How it works](#part-2-how-it-works).
+
+---
+
+## Flash the wic image
+
+The layout comes from [`meta-volcano`](../../yocto/sources/meta-volcano/README.md#sd-card-layout). It has the same partitions, in the same order, as the table in [Part 2](#the-resulting-partitions-and-the-boot-chain), but `fip-b` holds a copy of the FIP instead of being empty, and the filesystem partitions have different sizes.
+
+1. Build the image. The default is the development image, `volcano-image-dev`:
+
+   ```bash
+   make build
+   ```
+
+2. Check the partition names. The first two must be `fsbla1` and `fsbla2`:
+
+   ```bash
+   cd yocto/build/tmp-glibc/deploy/images/stm32mp21-disco
+   sfdisk -d volcano-image-dev-volcano-stm32mp21-disco.rootfs.wic
+   ```
+
+3. [Find your SD card device](#step-4-find-your-sd-card-device), unmount it, and write the image with `bmaptool` (`sudo dnf install bmap-tools`). This overwrites the card:
+
+   ```bash
+   sudo umount /dev/mmcblk0p* 2>/dev/null
+   sudo bmaptool copy volcano-image-dev-volcano-stm32mp21-disco.rootfs.wic.bz2 /dev/mmcblk0
+   ```
+
+4. Continue with [Step 6](#step-6-verify-the-card) and [Step 7](#step-7-boot-the-board).
+
+> Images built with ST's example layout (`fsbl1`/`fsbl2`) are not expected to boot on this board. Rebuild them.
 
 ---
 
@@ -40,7 +75,7 @@ Run the script from the deploy directory, passing it the flash layout file:
 ```bash
 cd yocto/build/tmp-glibc/deploy/images/stm32mp21-disco
 ./scripts/create_sdcard_from_flashlayout.sh \
-    flashlayout_st-image-core/optee/FlashLayout_sdcard_stm32mp215f-dk-optee.tsv
+    flashlayout_volcano-image-dev/optee/FlashLayout_sdcard_stm32mp215f-dk-optee.tsv
 ```
 
 The result is written two directories above the `.tsv`, which is the deploy directory itself:
@@ -131,10 +166,10 @@ PD    0x07  metadata2   FWU_MDATA  mmc0  0x000C4400   arm-trusted-firmware/metad
 P     0x08  fip-a       FIP        mmc0  0x00104400   fip/fip-stm32mp215f-dk-optee-sdcard.bin
 PED   0x09  fip-b       FIP        mmc0  0x00504400   none
 PED   0x0A  u-boot-env  ENV        mmc0  0x00904400   none
-P     0x10  bootfs      System     mmc0  0x00984400   st-image-core-...-bootfs.ext4
-P     0x11  vendorfs    FileSystem mmc0  0x04984400   st-image-core-...-vendorfs.ext4
-P     0x12  rootfs      FileSystem mmc0  0x14384400   st-image-core-...-rootfs.ext4
-P     0x13  userfs      FileSystem mmc0  0x114384400  st-image-core-...-userfs.ext4
+P     0x10  bootfs      System     mmc0  0x00984400   volcano-image-dev-...-bootfs.ext4
+P     0x11  vendorfs    FileSystem mmc0  0x04984400   volcano-image-dev-...-vendorfs.ext4
+P     0x12  rootfs      FileSystem mmc0  0x14384400   volcano-image-dev-...-rootfs.ext4
+P     0x13  userfs      FileSystem mmc0  0x114384400  volcano-image-dev-...-userfs.ext4
 ```
 
 The columns:

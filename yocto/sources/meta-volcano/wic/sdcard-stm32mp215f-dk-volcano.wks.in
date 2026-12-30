@@ -1,0 +1,28 @@
+# short-description: SD card image for the STM32MP215F-DK (OP-TEE boot chain, with vendorfs)
+# long-description: Based on ST's sdcard-stm32mp215f-dk-optee-vendorfs-example.wks.in, which
+# names the first two partitions fsbl1/fsbl2. That is the STM32MP1 naming: STM32MP2 expects
+# fsbla1/fsbla2. Names, type GUIDs and fixed partition GUIDs here match ST's flash layout
+# and create_sdcard_from_flashlayout.sh.
+
+# TF-A BL2, loaded by the ROM code
+part fsbla1 --source rawcopy --part-name=fsbla1 --sourceparams="file=${DEPLOY_DIR_IMAGE}/arm-trusted-firmware/tf-a-stm32mp215f-dk-optee-sdcard.stm32" --ondisk mmcblk --part-type 0x8301 --fixed-size 256K --align 17
+part fsbla2 --source rawcopy --part-name=fsbla2 --sourceparams="file=${DEPLOY_DIR_IMAGE}/arm-trusted-firmware/tf-a-stm32mp215f-dk-optee-sdcard.stm32" --ondisk mmcblk --part-type 0x8301 --fixed-size 256K
+
+# Firmware update metadata: TF-A looks it up by these GUIDs first, then by name
+part metadata1 --source rawcopy --part-name=metadata1 --sourceparams="file=${DEPLOY_DIR_IMAGE}/arm-trusted-firmware/metadata.bin" --ondisk mmcblk --part-type 8a7a84a0-8387-40f6-ab41-a8b9a5a60d23 --fixed-size 256K --uuid 5f91c128-e120-48d7-bb64-9fa9aed4c7e3
+part metadata2 --source rawcopy --part-name=metadata2 --sourceparams="file=${DEPLOY_DIR_IMAGE}/arm-trusted-firmware/metadata.bin" --ondisk mmcblk --part-type 8a7a84a0-8387-40f6-ab41-a8b9a5a60d23 --fixed-size 256K --uuid f469f981-5985-4206-8fb3-839956035a65
+
+# FIP banks: metadata.bin refers to these GUIDs, do not change them
+part fip-a --source rawcopy --part-name=fip-a --sourceparams="file=${DEPLOY_DIR_IMAGE}/fip/fip-stm32mp215f-dk-optee-sdcard.bin" --ondisk mmcblk --part-type 19d5df83-11b0-457b-be2c-7559c13142a5 --fixed-size 4096K --uuid 4fd84c93-54ef-463f-a7ef-ae25ff887087
+part fip-b --source rawcopy --part-name=fip-b --sourceparams="file=${DEPLOY_DIR_IMAGE}/fip/fip-stm32mp215f-dk-optee-sdcard.bin" --ondisk mmcblk --part-type 19d5df83-11b0-457b-be2c-7559c13142a5 --fixed-size 4096K --uuid 09c54952-d5bf-45af-acee-335303766fb3
+
+part u-boot-env --source empty --part-name=u-boot-env --ondisk mmcblk --part-type 3de21764-95bd-54bd-a5c3-4abe786f38a8 --fixed-size 512K
+
+# U-Boot boots from the partition marked --active
+part /boot --source rootfs --rootfs-dir=${IMAGE_ROOTFS}/boot --ondisk mmcblk --fstype=ext4 --label bootfs --active --fixed-size 64M --extra-space 0
+part /vendor --source rootfs --rootfs-dir=${IMAGE_ROOTFS}/vendor --ondisk mmcblk --fstype=ext4 --label vendorfs --align 4096 --fixed-size 256M --extra-space 0
+# The kernel command line finds the rootfs by this GUID
+part / --source rootfs --ondisk mmcblk --fstype=ext4 --label rootfs --extra-space 1024M --uuid e91c4e10-16e6-4c0e-bd0e-77becf4a3582
+part /usr/local --source rootfs --rootfs-dir=${IMAGE_ROOTFS}/usr/local --ondisk mmcblk --fstype=ext4 --label userfs --align 4096 --fixed-size 256M --extra-space 0
+
+bootloader --ptable gpt
