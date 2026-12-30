@@ -97,7 +97,7 @@ bitbake-getvar -r volcano-image-dev WKS_FILE
 
 ## volcano-image-dev
 
-`recipes-core/images/volcano-image-dev.bb` is the project's development image:
+`recipes-core/images/volcano-image-dev.bb` is the project's development image, and the one CI builds:
 
 ```bash
 make build IMAGE=volcano-image-dev

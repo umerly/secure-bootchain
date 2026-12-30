@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Yocto (Scarthgap, oe-core `yocto-5.0.17`) build setup for an ST STM32MP secure boot chain (TF-A, OP-TEE, U-Boot, FIP, Linux). Default target: `MACHINE=stm32mp21-disco`, `DISTRO=volcano` (defined in `meta-volcano`), `IMAGE=st-image-core`. There is no application code or test suite here yet; the repo is build configuration plus submodule-pinned layers.
+A Yocto (Scarthgap, oe-core `yocto-5.0.17`) build setup for an ST STM32MP secure boot chain (TF-A, OP-TEE, U-Boot, FIP, Linux). Default target: `MACHINE=stm32mp21-disco`, `DISTRO=volcano` (defined in `meta-volcano`), `IMAGE=st-image-core` (CI builds `volcano-image-dev`). There is no application code or test suite here yet; the repo is build configuration plus submodule-pinned layers.
 
 ## Commands
 
@@ -38,7 +38,7 @@ Overridable variables: `IMAGE`, `MACHINE`, `DOCKER_IMAGE`, `SSTATE_DIR`, `DL_DIR
 
 ## CI
 
-- `.github/workflows/build.yml` runs `make build` on a self-hosted runner on the Fedora PC (`runs-on: [self-hosted, linux, yocto]`, user `gh-runner`), configured only through its `env` block. Setup and operation are in `docs/github-runner/README.md`.
+- `.github/workflows/build.yml` runs `make build` on a self-hosted runner on the Fedora PC (`runs-on: [self-hosted, linux, yocto]`, user `gh-runner`), configured only through its `env` block. It builds `volcano-image-dev` for every trigger, including releases. Setup and operation are in `docs/github-runner/README.md`.
 - The repo is public. Keep the job-level `if` that skips fork pull requests, and never move fork-triggered work onto the self-hosted runner.
 - Keep `clean: false` on checkout: the default runs `git clean -ffdx`, which deletes the gitignored `yocto/build/` and makes every build start over.
 - CI uses `DOCKER_IMAGE=yocto-ubuntu22-ci` and caches in `/srv/yocto-cache`, separate from the developers' `yocto-ubuntu22` image and `~/yocto-cache`. Container images are shared by all host users and each image has its builder's UID built in, and BitBake writes caches with umask 022, so sharing either one breaks the other user's builds.

@@ -46,7 +46,7 @@ Set any of these on the command line, e.g. `make build IMAGE=volcano-image-dev`.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `IMAGE` | `st-image-core` | Image recipe to build, e.g. `volcano-image-dev` |
+| `IMAGE` | `st-image-core` | Image recipe to build, e.g. `volcano-image-dev`, which is what CI builds |
 | `MACHINE` | `stm32mp21-disco` | Target board |
 | `DOCKER_IMAGE` | `yocto-ubuntu22` | Container image name |
 | `SSTATE_DIR` | `~/yocto-cache/sstate-cache` | Shared-state cache on the host |
