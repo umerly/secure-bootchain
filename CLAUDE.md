@@ -34,7 +34,7 @@ Overridable variables: `IMAGE`, `MACHINE`, `DOCKER_IMAGE`, `SSTATE_DIR`, `DL_DIR
 - **Container run model** (`container_run` in `scripts/build.sh`): repo mounted at `/workspace`, sstate/downloads mounted at `/yocto-cache/*`, and `MACHINE`/`SSTATE_DIR`/`DL_DIR` passed in via `BB_ENV_PASSTHROUGH_ADDITIONS`. `local.conf` uses `?=` for `MACHINE` so the env value wins. Each target sources `oe-init-build-env build` from `yocto/` before running bitbake. `--security-opt label=disable` is needed for SELinux hosts (Fedora).
 - **UID matching:** the image is built with the host's UID/GID (`docker/Makefile` passes `--build-arg USER_ID/GROUP_ID`). `make init` fails if the container UID differs from the host UID; fix by rebuilding with `make docker-image`.
 - **`rm_work` is enabled**, but `RM_WORK_EXCLUDE` keeps work dirs for the boot-chain recipes (`tf-a-stm32mp`, `tf-m-stm32mp`, `optee-os-stm32mp`, `u-boot-stm32mp`, `fip-stm32mp`, `linux-stm32mp`) for inspection. Add any new recipe you need to debug to that list.
-- Images are produced as `wic`/`wic.bz2`/`wic.bmap` using ST's `${OPTEE_WIC_FILE}` layout.
+- Images are produced as `wic`/`wic.bz2`/`wic.bmap` using the layout named by `${OPTEE_WIC_FILE}`. For `stm32mp21-disco`, `volcano.conf` overrides it with `meta-volcano/wic/sdcard-stm32mp215f-dk-volcano.wks.in`, because ST's example for this board names the first partitions `fsbl1`/`fsbl2` instead of the STM32MP2 names `fsbla1`/`fsbla2`. Keep the partition names and fixed GUIDs in that file: the boot stages look partitions up by them.
 
 ## CI
 

@@ -26,6 +26,7 @@ meta-volcano/
 ├── conf/
 │   ├── layer.conf
 │   └── distro/volcano.conf
+├── wic/sdcard-stm32mp215f-dk-volcano.wks.in
 └── recipes-core/images/volcano-image-dev.bb
 ```
 
@@ -56,6 +57,27 @@ Check the resulting features from `make shell`:
 
 ```bash
 bitbake-getvar DISTRO_FEATURES
+```
+
+## SD card layout
+
+`wic/sdcard-stm32mp215f-dk-volcano.wks.in` defines the partitions of the `.wic` SD card image. `volcano.conf` selects it for `stm32mp21-disco` through `OPTEE_WIC_FILE`, so every image built with this distro uses it.
+
+It replaces ST's `sdcard-stm32mp215f-dk-optee-vendorfs-example.wks.in`, with these differences:
+
+| Partition | ST's example | This layout |
+|---|---|---|
+| TF-A BL2 | Named `fsbl1`, `fsbl2` (STM32MP1 names) | Named `fsbla1`, `fsbla2` (STM32MP2 names) |
+| `metadata1`, `metadata2` | Generic type, random GUIDs | The type and partition GUIDs TF-A looks for first |
+| `u-boot-env` | Generic type | U-Boot environment type GUID |
+| `vendorfs`, `userfs` | Marked bootable | Not bootable, only `bootfs` is |
+
+The names and GUIDs match the ones ST's `create_sdcard_from_flashlayout.sh` uses. Do not change them: the boot stages find their partitions by them.
+
+Check which layout an image uses from `make shell`:
+
+```bash
+bitbake-getvar -r volcano-image-dev WKS_FILE
 ```
 
 ## volcano-image-dev

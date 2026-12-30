@@ -26,7 +26,7 @@ make build
 
 `make build` builds the container image the first time, checks the host, fetches the layer submodules and runs BitBake. A first build downloads several GB of sources and can take hours. Later builds reuse the shared caches and are much faster.
 
-Then turn the output into an SD card image and flash it: see [docs/sdcard-image](docs/sdcard-image/sdcard-image_flashing.md).
+The build produces a ready-to-flash `.wic.bz2` SD card image. To write it to a card, see [docs/sdcard-image](docs/sdcard-image/sdcard-image_flashing.md).
 
 ### Make targets
 
@@ -109,7 +109,7 @@ On top of the default `local.conf`, this repo sets:
 | Setting | Why |
 |---|---|
 | `IMAGE_ROOTFS_EXTRA_SPACE = "4096"` | Adds 4 MB of free space to the root filesystem |
-| `WKS_IMAGE_FSTYPES += "wic wic.bz2 wic.bmap"` and `WKS_FILE += "${OPTEE_WIC_FILE}"` | Also produces a ready-to-flash `.wic` SD card image, using ST's OP-TEE layout |
+| `WKS_IMAGE_FSTYPES += "wic wic.bz2 wic.bmap"` and `WKS_FILE += "${OPTEE_WIC_FILE}"` | Also produces a ready-to-flash `.wic` SD card image. The `volcano` distro points `OPTEE_WIC_FILE` at [its own layout](yocto/sources/meta-volcano/README.md#sd-card-layout), which corrects the partition names in ST's example |
 | `INHERIT += "rm_work"` | Deletes each recipe's work directory after it is built, to save disk space |
 | `RM_WORK_EXCLUDE += "tf-a-stm32mp tf-m-stm32mp optee-os-stm32mp u-boot-stm32mp fip-stm32mp linux-stm32mp"` | Keeps the work directories of the boot chain recipes, so their sources and build output can be inspected |
 | `EXTRA_IMAGE_FEATURES ?= "debug-tweaks"` | Root login without a password. For development only, not for a production image |
@@ -121,7 +121,7 @@ On top of the default `local.conf`, this repo sets:
 | `yocto/conf/` | `local.conf` and `bblayers.conf`, tracked in git. `make init` symlinks them into `yocto/build/conf/`, so edit them here |
 | `yocto/sources/` | The upstream layer submodules, and the project's own `meta-volcano` layer |
 | `yocto/build/` | Build directory, not tracked in git. Safe to delete |
-| `yocto/build/tmp-glibc/deploy/images/stm32mp21-disco/` | Build output: bootloaders, kernel, filesystems, flash layouts |
+| `yocto/build/tmp-glibc/deploy/images/stm32mp21-disco/` | Build output: SD card images (`.wic`), bootloaders, kernel, filesystems, flash layouts |
 | `~/yocto-cache/` | Download and sstate caches, shared between builds and mounted into the container |
 
 ---
