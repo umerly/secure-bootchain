@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build Yocto images inside the yocto-ubuntu22 container.
 # Normally run through the top-level Makefile (make <target> VAR=value), but it
-# can be called directly too: IMAGE=st-image-weston scripts/build.sh build
+# can be called directly too: IMAGE=volcano-image-dev scripts/build.sh build
 
 set -euo pipefail
 

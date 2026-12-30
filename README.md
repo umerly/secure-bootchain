@@ -42,11 +42,11 @@ Then turn the output into an SD card image and flash it: see [docs/sdcard-image]
 
 ### Variables
 
-Set any of these on the command line, e.g. `make build IMAGE=st-image-weston`.
+Set any of these on the command line, e.g. `make build IMAGE=volcano-image-dev`.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `IMAGE` | `st-image-core` | Image recipe to build |
+| `IMAGE` | `st-image-core` | Image recipe to build, e.g. `volcano-image-dev` |
 | `MACHINE` | `stm32mp21-disco` | Target board |
 | `DOCKER_IMAGE` | `yocto-ubuntu22` | Container image name |
 | `SSTATE_DIR` | `~/yocto-cache/sstate-cache` | Shared-state cache on the host |
@@ -81,6 +81,7 @@ Layer paths in `yocto/conf/bblayers.conf` are relative to the build directory, s
 | `MACHINE` | `stm32mp21-disco` | STM32MP21 discovery kit. The device tree is `stm32mp215f-dk`, the boot scheme is `optee` and the boot device is the SD card |
 | `DISTRO` | [`volcano`](yocto/sources/meta-volcano/conf/distro/volcano.conf) | The project's own headless distro from `meta-volcano`. It is ST's OpenSTLinux base (systemd, OP-TEE, initrd) without display features: no X11, Wayland, OpenGL, Vulkan, OpenCL, KDE or boot splash screen. It allows GPLv3 software |
 | `IMAGE` | `st-image-core` (default) | ST's minimal console image based on `core-image`, with package management (`opkg`) and a Dropbear SSH server. ST's `st-image-weston` needs Wayland, so it does not build with the `volcano` distro |
+| | [`volcano-image-dev`](yocto/sources/meta-volcano/README.md#volcano-image-dev) | The project's development image: `st-image-core` plus `gdb`, `strace`, `devmem2`, `htop`, file copy tools and passwordless root login. Not for production |
 
 ### Boot chain
 

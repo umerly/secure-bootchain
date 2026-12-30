@@ -23,9 +23,10 @@ Recipes follow the usual `recipes-<category>/<name>/<name>_<version>.bb` layout,
 
 ```
 meta-volcano/
-└── conf/
-    ├── layer.conf
-    └── distro/volcano.conf
+├── conf/
+│   ├── layer.conf
+│   └── distro/volcano.conf
+└── recipes-core/images/volcano-image-dev.bb
 ```
 
 Typical additions:
@@ -56,6 +57,31 @@ Check the resulting features from `make shell`:
 ```bash
 bitbake-getvar DISTRO_FEATURES
 ```
+
+## volcano-image-dev
+
+`recipes-core/images/volcano-image-dev.bb` is the project's development image:
+
+```bash
+make build IMAGE=volcano-image-dev
+```
+
+It builds on ST's `st-image-core` (with `require`), so it keeps everything that image has: the ST partition images (bootfs, vendorfs, userfs), the flash layouts for the SD card script, the OP-TEE client and tests, SSH (Dropbear) and `opkg`. On top of that it adds:
+
+| Addition | What it does |
+|---|---|
+| `empty-root-password`, `allow-empty-password`, `allow-root-login` | Log in as `root` without a password, on the serial console and over SSH |
+| `serial-autologin-root` | Logs in as `root` automatically on the serial console |
+| `tools-debug` | `gdb`, `gdbserver`, `strace` |
+| `devmem2` | Read and write physical memory and registers from the command line |
+| `htop` | Process and CPU viewer |
+| `openssh-sftp-server`, `rsync` | Copy files to the board with `scp`/`sftp` and `rsync` |
+
+ST's base packagegroups already include `i2c-tools`, `usbutils`, `pciutils`, `ethtool`, `memtester` and `xtest`, so they are not listed again.
+
+ST's naming rule appends the distro to every image name, so the output files are called `volcano-image-dev-volcano-stm32mp21-disco.*`.
+
+Passwordless root makes this image unsuitable for anything outside the lab. A production image should be a separate recipe without these features.
 
 ## License
 

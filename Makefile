@@ -3,7 +3,7 @@
 # the same name in the script.
 #
 # Variables set on the command line are exported to the script, e.g.
-#   make build IMAGE=st-image-weston MACHINE=stm32mp21-disco
+#   make build IMAGE=volcano-image-dev MACHINE=stm32mp21-disco
 # Run 'make help' for the list of targets and variables.
 
 SCRIPT  := $(CURDIR)/scripts/build.sh
